@@ -175,10 +175,9 @@ class MenuBar:
     HEIGHT_ITEM = 34
     HEIGHT_SEPARATOR = 9
 
-    def __init__(self, height, items, right_text=""):
+    def __init__(self, height, items):
         self.height = height
         self.items = items
-        self.right_text = right_text
         self.width = 0
         self.open_index = None
         self._headers = []
@@ -245,10 +244,6 @@ class MenuBar:
             draw_text(surface, self.items[index]["label"], rect.center,
                       size=15, color=TEXT if active else MUTED,
                       anchor="center")
-        if self.right_text:
-            draw_text(surface, self.right_text,
-                      (self.width - 16, self.height // 2), size=12,
-                      color=(120, 128, 142), anchor="midright")
         if self.open_index is not None:
             self._draw_dropdown(surface, mouse_pos)
 

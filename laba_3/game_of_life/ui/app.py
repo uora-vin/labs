@@ -9,7 +9,7 @@ import patterns
 import storage
 from life import MAX_SIZE, MIN_SIZE, Life, Rule
 from theme import (ACCENT, BG, BORDER, DANGER, FIELD, GRID_LINE, MUTED,
-                   PANEL, TEXT, WARNING, draw_text, panel)
+                   TEXT, WARNING, draw_text, panel)
 from ui.dialogs import FileDialog, MessageDialog, SettingsDialog
 from ui.widgets import Button, MenuBar, Slider
 
@@ -50,7 +50,7 @@ class App:
         self.buttons = self._make_buttons()
         self.speed_slider = Slider((470, 62, 180, 12), self.speed, 1, 30,
                                    self._set_speed)
-        self.menu = MenuBar(MENU_H, self._make_menus(), "Жизнь — вариант 25")
+        self.menu = MenuBar(MENU_H, self._make_menus())
 
     # --- начальная настройка -----------------------------------------------
 
@@ -319,7 +319,7 @@ class App:
         self.game.rule = rule
         self.speed = int(speed)
         self.speed_slider.set_value(self.speed)
-        self.menu = MenuBar(MENU_H, self._make_menus(), "Жизнь — вариант 25")
+        self.menu = MenuBar(MENU_H, self._make_menus())
         return ""
 
     def dialog_save(self):
@@ -363,7 +363,7 @@ class App:
         self.game = game
         self.playing = False
         self.buttons["start"].label = "Старт"
-        self.menu = MenuBar(MENU_H, self._make_menus(), "Жизнь — вариант 25")
+        self.menu = MenuBar(MENU_H, self._make_menus())
         return ""
 
     def show_message(self, title, message, color=TEXT, note=""):
@@ -432,16 +432,12 @@ class App:
                                       cell - 1, cell - 1))
 
     def draw_toolbar(self, surface):
-        """Кнопки, слайдер скорости и значок правила."""
+        """Кнопки и слайдер скорости."""
         for button in self.buttons.values():
             button.draw(surface, self.mouse_pos)
         draw_text(surface, f"Скорость: {self.speed} пок/с", (470, 44),
                   size=12, color=MUTED)
         self.speed_slider.draw(surface)
-        chip = pygame.Rect(self.size[0] - 116, TOOLBAR_Y, 100, TOOLBAR_H)
-        panel(surface, chip, fill=PANEL, border=ACCENT, radius=8)
-        draw_text(surface, str(self.game.rule), chip.center, size=14,
-                  color=ACCENT, anchor="center")
 
     def draw_status(self, surface):
         """Строка состояния внизу окна."""
