@@ -56,7 +56,7 @@ class App:
 
     @staticmethod
     def _start_size():
-        """Размер окна под экран: не больше 1100x720 и не меньше минимального."""
+        """Начальный размер окна: не больше 1100x720, не меньше минимума."""
         info = pygame.display.Info()
         width = min(START_WINDOW[0], max(MIN_WINDOW[0], info.current_w - 80))
         height = min(START_WINDOW[1], max(MIN_WINDOW[1], info.current_h - 120))
@@ -446,8 +446,8 @@ class App:
         middle = top + STATUS_H // 2
         draw_text(surface, f"Поколение: {self.game.generation}", (16, middle),
                   size=13, color=MUTED, anchor="midleft")
-        draw_text(surface, f"Население: {self.game.population()}", (170, middle),
-                  size=13, color=MUTED, anchor="midleft")
+        draw_text(surface, f"Население: {self.game.population()}",
+                  (170, middle), size=13, color=MUTED, anchor="midleft")
         draw_text(surface, f"Правило: {self.game.rule}", (330, middle),
                   size=13, color=MUTED, anchor="midleft")
         draw_text(surface, "ЛКМ — рисовать, ПКМ — стирать",

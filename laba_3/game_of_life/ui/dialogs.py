@@ -88,13 +88,13 @@ class SettingsDialog(Dialog):
         left = self.rect.left + 20
         inner = self.rect.width - 40
         field_width = (inner - 20) // 2
-        self.width_field = InputField((left, self.rect.top + 88, field_width, 38),
-                                      str(width), limit=3)
+        self.width_field = InputField(
+            (left, self.rect.top + 88, field_width, 38), str(width), limit=3)
         self.height_field = InputField((left + field_width + 20,
                                         self.rect.top + 88, field_width, 38),
                                        str(height), limit=3)
-        self.rule_field = InputField((left, self.rect.top + 170, field_width, 38),
-                                     rule, limit=10)
+        self.rule_field = InputField(
+            (left, self.rect.top + 170, field_width, 38), rule, limit=10)
         self.speed_slider = Slider((left, self.rect.top + 278, inner - 20, 12),
                                    speed, 1, 30)
         self.fields = [self.width_field, self.height_field, self.rule_field]
@@ -115,8 +115,9 @@ class SettingsDialog(Dialog):
         self.speed_slider.set_value(10)
 
     def _confirm(self):
-        message = self.on_apply(self.width_field.text, self.height_field.text,
-                                self.rule_field.text, int(self.speed_slider.value))
+        message = self.on_apply(
+            self.width_field.text, self.height_field.text,
+            self.rule_field.text, int(self.speed_slider.value))
         if message:
             self.error = message
         else:
@@ -160,8 +161,9 @@ class FileDialog(Dialog):
                           for index in range(self.ROWS)]
         self.name_field = None
         if mode == "save":
-            self.name_field = InputField((left, self.rect.top + 262, inner, 38),
-                                         self.selected, limit=40)
+            self.name_field = InputField(
+                (left, self.rect.top + 262, inner, 38), self.selected,
+                limit=40)
             self.fields.append(self.name_field)
         self.buttons = [
             Button((self.rect.right - 260, self.rect.bottom - 58, 110, 38),
@@ -218,7 +220,9 @@ class FileDialog(Dialog):
         draw_text(surface, name, (left, top + 62), size=12, color=MUTED)
         for index, rect in enumerate(self.row_rects):
             position = self.offset + index
-            file_name = self.names[position] if position < len(self.names) else ""
+            file_name = ""
+            if position < len(self.names):
+                file_name = self.names[position]
             chosen = bool(file_name) and file_name == self.selected
             panel(surface, rect, fill=PANEL2 if chosen else INPUT_BG,
                   border=BORDER if file_name else (34, 38, 46), radius=8)

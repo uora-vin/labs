@@ -282,12 +282,14 @@ class MenuBar:
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             for rect, index in self._headers:
                 if rect.collidepoint(event.pos):
-                    self.open_index = None if self.open_index == index else index
+                    self.open_index = (
+                        None if self.open_index == index else index)
                     return True
             if self.open_index is not None:
                 _, rows = self._dropdown()
                 for entry, row in rows:
-                    if entry.get("separator") or not row.collidepoint(event.pos):
+                    separator = entry.get("separator")
+                    if separator or not row.collidepoint(event.pos):
                         continue
                     self.open_index = None
                     if entry.get("enabled", True) and entry.get("action"):

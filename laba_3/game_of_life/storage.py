@@ -42,7 +42,8 @@ def save(game, path):
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2),
                         encoding="utf-8")
     except OSError as exc:
-        raise StorageError(f"Не удалось записать файл «{path.name}»: {exc}") from exc
+        raise StorageError(
+            f"Не удалось записать файл «{path.name}»: {exc}") from exc
     return path
 
 
@@ -54,25 +55,31 @@ def load(path):
     except FileNotFoundError:
         raise StorageError(f"Файл «{path.name}» не найден") from None
     except OSError as exc:
-        raise StorageError(f"Не удалось прочитать файл «{path.name}»: {exc}") from exc
+        raise StorageError(
+            f"Не удалось прочитать файл «{path.name}»: {exc}") from exc
     except UnicodeDecodeError:
-        raise StorageError(f"Файл «{path.name}» испорчен: это не текст UTF-8") from None
+        raise StorageError(
+            f"Файл «{path.name}» испорчен: это не текст UTF-8") from None
 
     try:
         data = json.loads(text)
     except json.JSONDecodeError as exc:
-        raise StorageError(f"Файл «{path.name}» испорчен: неверный формат JSON "
-                           f"(строка {exc.lineno})") from exc
+        raise StorageError(
+            f"Файл «{path.name}» испорчен: неверный формат JSON "
+            f"(строка {exc.lineno})") from exc
 
     if not isinstance(data, dict):
-        raise StorageError(f"Файл «{path.name}» испорчен: ожидался объект JSON")
+        raise StorageError(
+            f"Файл «{path.name}» испорчен: ожидался объект JSON")
     for key in ("width", "height", "rule", "cells"):
         if key not in data:
-            raise StorageError(f"Файл «{path.name}» испорчен: нет поля «{key}»")
+            raise StorageError(
+                f"Файл «{path.name}» испорчен: нет поля «{key}»")
 
     width, height, rows = data["width"], data["height"], data["cells"]
     if not isinstance(rows, list) or len(rows) != height:
-        raise StorageError(f"Файл «{path.name}» испорчен: клеток не {height} строк")
+        raise StorageError(
+            f"Файл «{path.name}» испорчен: клеток не {height} строк")
     for row in rows:
         if not isinstance(row, str) or len(row) != width:
             raise StorageError(f"Файл «{path.name}» испорчен: строка поля не "
