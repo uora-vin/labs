@@ -25,7 +25,7 @@ SCHEDULE_LIMIT = 12
 
 AMOUNT_HINT = "Сумму запишите числом, например 250000 или 1,5 млн."
 RATE_HINT = "Ставку запишите числом, например 18 или 18,5."
-MONTHS_HINT = "Срок запишите целым числом месяцев, например 24."
+MONTHS_HINT = "Срок запишите числом: 24, 24 мес. или 2 года."
 
 
 class FinanceError(ValueError):
@@ -151,15 +151,22 @@ def parse_rate(text: str) -> float:
 
 
 def parse_months(text: str) -> int:
-    """Разбирает срок в месяцах: «24», «24 мес»."""
-    raw = _normalize(text)
-    for suffix in ("месяцев", "месяца", "месяц", "мес", "м"):
+    """Разбирает срок: «24», «24 мес», «2 года», «1 год», «5 лет»."""
+    raw = _normalize(text).rstrip(".")
+    factor = 1
+    for suffix in ("лет", "года", "год", "г"):
         if raw.endswith(suffix):
             raw = raw[: -len(suffix)].strip()
+            factor = 12
             break
+    else:
+        for suffix in ("месяцев", "месяца", "месяц", "мес", "м"):
+            if raw.endswith(suffix):
+                raw = raw[: -len(suffix)].strip()
+                break
     if not raw.isdigit():
         raise FinanceError(MONTHS_HINT)
-    months = int(raw)
+    months = int(raw) * factor
     if months < 1:
         raise FinanceError("Срок должен быть хотя бы один месяц.")
     if months > MAX_MONTHS:
