@@ -1,5 +1,7 @@
-# Зависимости самого бота. Анализ данных (pandas, matplotlib)
+﻿# Зависимости самого бота. Анализ данных (pandas, matplotlib)
 # выполняется в Google Colab, там эти библиотеки уже установлены.
 aiogram==3.34.0
 aiohttp==3.14.5
 python-dotenv==1.2.4
+# Нужен, только если Telegram открывается через прокси (TELEGRAM_PROXY_URL).
+aiohttp-socks>=0.12
