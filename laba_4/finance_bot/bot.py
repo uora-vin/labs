@@ -1,4 +1,4 @@
-"""Точка входа бота: собирает зависимости и запускает polling.
+﻿"""Точка входа бота: собирает зависимости и запускает polling.
 
 Настройки читаются из .env (см. config.py), пользовательские
 данные лежат в SQLite (storage.py), данные о курсах приходят
@@ -14,6 +14,8 @@ from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.enums import ParseMode
+from aiogram.exceptions import TelegramNetworkError
+from aiogram.types import ErrorEvent
 from aiogram.fsm.storage.memory import MemoryStorage
 
 import config
@@ -22,6 +24,18 @@ from handlers import router
 from storage import Storage
 
 logger = logging.getLogger(__name__)
+
+
+async def handle_errors(event: ErrorEvent) -> bool:
+    """Гасит сетевые сбои: вместо трейсбека одна строка в журнале.
+
+    Если Telegram недоступен, отправлять ответ всё равно некуда, поэтому
+    обновление считается обработанным, а бот продолжает ждать следующие.
+    """
+    if isinstance(event.exception, TelegramNetworkError):
+        logger.warning("Нет связи с Telegram: %s", event.exception)
+        return True
+    return False
 
 
 def setup_logging() -> None:
@@ -53,6 +67,7 @@ async def main() -> None:
     cbr = CbrClient(timeout=config.CBR_TIMEOUT)
     bot = make_bot(token)
     dispatcher = Dispatcher(storage=MemoryStorage())
+    dispatcher.errors.register(handle_errors)
     dispatcher.include_router(router)
     dispatcher["storage"] = storage
     dispatcher["cbr"] = cbr
