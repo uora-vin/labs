@@ -27,6 +27,15 @@ CURRENCY_SIGNS = {
     "RUB": RUB,
 }
 
+BOT_DESCRIPTION = (
+    "Финансовый калькулятор: кредиты, вклады и накопления, конвертер "
+    "по курсу ЦБ и ключевая ставка. Курсы берутся из API Банка России, "
+    "настройки сохраняются, суммы и сроки понимаются в разных форматах."
+)
+BOT_SHORT_DESCRIPTION = (
+    "Кредиты, вклады, накопления и курсы ЦБ по данным Банка России."
+)
+
 HELP_TEXT = """<b>Как пользоваться</b>
 
 /start — главное меню
@@ -81,7 +90,7 @@ def minutes_text(stamp: str) -> str:
 def hello_text() -> str:
     """Приветствие в первый раз."""
     return (
-        "<b>Финансовый калькулятор</b>\n\n"
+        "🟢 <b>Финансовый калькулятор</b>\n\n"
         "Считаю кредиты, вклады и накопления, показываю "
         "курсы валют и ключевую ставку ЦБ.\n\n"
         "Выберите раздел на клавиатуре или откройте /help."
@@ -92,7 +101,7 @@ def menu_text(settings: dict[str, str]) -> str:
     """Главное меню с текущими настройками."""
     currency = settings.get("currency", "USD")
     return (
-        "<b>Что посчитаем?</b>\n\n"
+        "🟢 <b>Что посчитаем?</b>\n\n"
         f"Настройки: валюта {currency}, "
         f"ставка {percent(float(settings.get('rate', 18)))}%, "
         f"срок {settings.get('term', 12)} мес.\n"
@@ -102,7 +111,7 @@ def menu_text(settings: dict[str, str]) -> str:
 
 def rates_text(board: RatesBoard, key_rate: KeyRate) -> str:
     """Курсы валют и ключевая ставка."""
-    lines = [f"<b>ЦБ РФ на {date_text(board.day)}</b>", ""]
+    lines = [f"🟢 <b>ЦБ РФ на {date_text(board.day)}</b>", ""]
     for code in RATE_CODES:
         currency = board.rates.get(code)
         if currency is None:
@@ -114,7 +123,7 @@ def rates_text(board: RatesBoard, key_rate: KeyRate) -> str:
         )
     lines.append("")
     lines.append(
-        f"Ключевая ставка: <b>{percent(key_rate.value)}%</b> "
+        f"💚 Ключевая ставка: <b>{percent(key_rate.value)}%</b> "
         f"с {date_text(key_rate.day)}"
     )
     lines.append("")
@@ -125,7 +134,7 @@ def rates_text(board: RatesBoard, key_rate: KeyRate) -> str:
 def credit_text(plan: CreditPlan) -> str:
     """Результат расчёта кредита и начало графика."""
     lines = [
-        f"<b>Кредит, {plan.kind.lower()} платёж</b>",
+        f"🟢 <b>Кредит, {plan.kind.lower()} платёж</b>",
         "",
         f"Сумма: {money(plan.amount)} {RUB}",
         f"Ставка: {percent(plan.annual_rate)}% годовых",
@@ -133,7 +142,8 @@ def credit_text(plan: CreditPlan) -> str:
         "",
     ]
     if plan.kind == "Аннуитетный":
-        lines.append(f"Платёж каждый месяц: <b>{money(plan.first_payment)}</b> {RUB}")
+        payment = money(plan.first_payment)
+        lines.append(f"Платёж каждый месяц: <b>{payment}</b> {RUB}")
     else:
         lines.append(
             f"Платёж: <b>{money(plan.first_payment)}</b> {RUB} в первом "
@@ -142,11 +152,11 @@ def credit_text(plan: CreditPlan) -> str:
     overpay = f"Переплата: <b>{money(plan.overpay)}</b> {RUB}"
     lines.extend(
         [
-            f"Всего выплат: {money(plan.total)} {RUB}",
+            f"💰 Всего выплат: <b>{money(plan.total)}</b> {RUB}",
             overpay,
         ]
     )
-    lines.extend(["", "<b>График платежей</b>"])
+    lines.extend(["", "🟢 <b>График платежей</b>"])
     for row in plan.schedule[:6]:
         lines.append(
             f"{row.number}. {money(row.payment)} {RUB} — "
@@ -164,14 +174,14 @@ def deposit_text(plan: DepositPlan) -> str:
     """Результат расчёта вклада."""
     capital = "да" if plan.capitalized else "нет"
     lines = [
-        "<b>Вклад</b>",
+        "🟢 <b>Вклад</b>",
         "",
         f"Сумма: {money(plan.amount)} {RUB}",
         f"Ставка: {percent(plan.annual_rate)}% годовых",
         f"Срок: {months_text(plan.months)}",
         f"Капитализация процентов: {capital}",
         "",
-        f"Итог: <b>{money(plan.final_amount)}</b> {RUB}",
+        f"💰 Итог: <b>{money(plan.final_amount)}</b> {RUB}",
         f"Доход: {money(plan.income)} {RUB} "
         f"({percent(plan.effective_rate)}% за срок)",
     ]
@@ -189,7 +199,7 @@ def deposit_text(plan: DepositPlan) -> str:
 def invest_text(plan: InvestmentPlan) -> str:
     """Результат расчёта накоплений с пополнениями."""
     lines = [
-        "<b>Накопления с пополнениями</b>",
+        "🟢 <b>Накопления с пополнениями</b>",
         "",
         f"Стартовый взнос: {money(plan.start_amount)} {RUB}",
         f"Каждый месяц: {money(plan.monthly_add)} {RUB}",
@@ -197,7 +207,7 @@ def invest_text(plan: InvestmentPlan) -> str:
         f"Срок: {months_text(plan.months)}",
         "",
         f"Вложено всего: {money(plan.contributed)} {RUB}",
-        f"Итог: <b>{money(plan.final_amount)}</b> {RUB}",
+        f"💰 Итог: <b>{money(plan.final_amount)}</b> {RUB}",
         f"Доход: {money(plan.income)} {RUB}",
     ]
     return "\n".join(lines)
@@ -211,8 +221,8 @@ def convert_text(
 ) -> str:
     """Результат конвертации по курсу ЦБ."""
     return (
-        f"<b>Конвертация по курсу ЦБ</b>\n\n"
-        f"{money(amount)} {code} = <b>{money(rub)}</b> {RUB}\n"
+        "🟢 <b>Конвертация по курсу ЦБ</b>\n\n"
+        f"💰 {money(amount)} {code} = <b>{money(rub)}</b> {RUB}\n"
         f"Курс: {money(rate)} {RUB} за 1 {CURRENCY_SIGNS.get(code, code)}"
     )
 
@@ -221,7 +231,7 @@ def settings_text(settings: dict[str, str]) -> str:
     """Текущие настройки пользователя."""
     capital = "да" if settings.get("capitalized") == "1" else "нет"
     return (
-        "<b>Настройки</b>\n\n"
+        "🟢 <b>Настройки</b>\n\n"
         f"Валюта для курсов: {settings.get('currency', 'USD')}\n"
         f"Ставка по умолчанию: {percent(float(settings.get('rate', 18)))}%\n"
         f"Срок по умолчанию: {settings.get('term', 12)} мес.\n"
@@ -234,10 +244,10 @@ def history_text(items: list[dict[str, str]]) -> str:
     """История расчётов пользователя."""
     if not items:
         return (
-            "<b>История пуста</b>\n\nСделайте первый расчёт, "
+            "🟢 <b>История пуста</b>\n\nСделайте первый расчёт, "
             "и он появится здесь."
         )
-    lines = ["<b>Последние расчёты</b>", ""]
+    lines = ["🟢 <b>Последние расчёты</b>", ""]
     for item in items:
         lines.append(
             f"{minutes_text(item['created_at'])} — {item['title']}"
@@ -254,7 +264,8 @@ ASK_CREDIT_RATE = (
     "<code>18</code>, <code>18,5</code> или <code>18,5%</code>:"
 )
 ASK_CREDIT_TERM = (
-    "Срок кредита в месяцах. Например, <code>24</code> или <code>2 года</code>:"
+    "Срок кредита в месяцах. Например, <code>24</code> "
+    "или <code>2 года</code>:"
 )
 ASK_DEPOSIT_AMOUNT = (
     "Сумма вклада. Введите число или выберите кнопку:"

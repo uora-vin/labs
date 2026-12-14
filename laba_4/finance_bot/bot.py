@@ -1,4 +1,4 @@
-"""Точка входа бота: собирает зависимости и запускает polling.
+﻿"""Точка входа бота: собирает зависимости и запускает polling.
 
 Настройки читаются из .env (см. config.py), пользовательские
 данные лежат в SQLite (storage.py), данные о курсах приходят
@@ -14,11 +14,17 @@ from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.enums import ParseMode
-from aiogram.exceptions import TelegramNetworkError
+from aiogram.exceptions import TelegramBadRequest, TelegramNetworkError
 from aiogram.fsm.storage.memory import MemoryStorage
-from aiogram.types import BotCommand, ErrorEvent
+from aiogram.types import (
+    BotCommand,
+    ErrorEvent,
+    FSInputFile,
+    InputProfilePhotoStatic,
+)
 
 import config
+import texts
 from cbr import CbrClient
 from handlers import router
 from storage import Storage
@@ -35,6 +41,8 @@ BOT_COMMANDS = (
     BotCommand(command="cancel", description="Отменить ввод"),
 )
 
+LOGO_PATH = config.BASE_DIR / "assets" / "logo.png"
+
 
 async def publish_commands(bot: Bot) -> None:
     """Показывает команды в кнопке «Меню» рядом с полем ввода.
@@ -47,6 +55,25 @@ async def publish_commands(bot: Bot) -> None:
         logger.info("Меню команд обновлено: %s", len(BOT_COMMANDS))
     except TelegramNetworkError as error:
         logger.warning("Не удалось обновить меню команд: %s", error)
+
+
+async def publish_profile(bot: Bot) -> None:
+    """Ставит аватарку и описание — их видно в карточке бота.
+
+    Файл аватарки лежит в репозитории, поэтому после переноса проекта
+    профиль восстанавливается сам. Неудача не мешает запуску.
+    """
+    try:
+        if LOGO_PATH.exists():
+            photo = InputProfilePhotoStatic(photo=FSInputFile(LOGO_PATH))
+            await bot.set_my_profile_photo(photo=photo)
+        await bot.set_my_description(texts.BOT_DESCRIPTION)
+        await bot.set_my_short_description(texts.BOT_SHORT_DESCRIPTION)
+        logger.info("Профиль бота обновлён")
+    except TelegramNetworkError as error:
+        logger.warning("Не удалось обновить профиль бота: %s", error)
+    except TelegramBadRequest as error:
+        logger.warning("Telegram отклонил профиль бота: %s", error)
 
 
 async def handle_errors(event: ErrorEvent) -> bool:
@@ -97,6 +124,7 @@ async def main() -> None:
     try:
         await bot.delete_webhook(drop_pending_updates=True)
         await publish_commands(bot)
+        await publish_profile(bot)
         logger.info("Бот запущен, база: %s", storage.path)
         await dispatcher.start_polling(
             bot,
