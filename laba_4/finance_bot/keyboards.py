@@ -123,11 +123,26 @@ def capitalization() -> InlineKeyboardMarkup:
 
 
 def currency_menu() -> InlineKeyboardMarkup:
-    """Валюта для курсов ЦБ и конвертера."""
+    """Валюта для курсов ЦБ и настроек."""
     builder = InlineKeyboardBuilder()
     for data, title in CURRENCIES:
         builder.button(text=title, callback_data=data)
     builder.button(text="Назад", callback_data="back:menu")
+    builder.adjust(3, 3, 3, 1)
+    return builder.as_markup()
+
+
+def convert_currencies(current: str) -> InlineKeyboardMarkup:
+    """Выбор валюты прямо в конвертере.
+
+    Текущая валюта помечена точкой, чтобы было видно, в чём
+    считается перевод. Настройки задают только валюту по умолчанию.
+    """
+    builder = InlineKeyboardBuilder()
+    for data, code in CURRENCIES:
+        title = f"• {code}" if code == current else code
+        builder.button(text=title, callback_data=f"ccur:{code}")
+    builder.button(text="Отмена", callback_data="back:cancel")
     builder.adjust(3, 3, 3, 1)
     return builder.as_markup()
 

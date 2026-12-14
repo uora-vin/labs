@@ -34,6 +34,7 @@ from keyboards import (
     back_to_menu,
     cancel_only,
     capitalization,
+    convert_currencies,
     credit_kinds,
     currency_menu,
     main_menu,
@@ -656,7 +657,22 @@ async def _start_convert(
     await _edit(
         callback,
         texts.convert_prompt(settings["currency"]),
-        cancel_only(),
+        convert_currencies(settings["currency"]),
+    )
+
+
+@router.callback_query(F.data.startswith("ccur:"), ConvertFlow.amount)
+async def convert_currency_chosen(
+    callback: CallbackQuery,
+    state: FSMContext,
+) -> None:
+    """Меняет валюту перевода, не выходя из конвертера."""
+    code = callback.data.split(":", 1)[1]
+    await state.update_data(currency=code)
+    await _edit(
+        callback,
+        texts.convert_prompt(code),
+        convert_currencies(code),
     )
 
 

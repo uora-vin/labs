@@ -293,8 +293,9 @@ def convert_prompt(currency: str) -> str:
     """Вопрос о сумме конвертации для выбранной валюты."""
     sign = CURRENCY_SIGNS.get(currency, currency)
     return (
-        f"Сколько {currency} ({sign}) перевести в рубли? "
-        "Можно ввести <code>100</code> или <code>1,5 тыс</code>:"
+        f"Сколько {currency} ({sign}) перевести в рубли?\n"
+        "Валюту можно поменять кнопками ниже. "
+        "Сумму пишите как <code>100</code> или <code>1,5 тыс</code>:"
     )
 
 
