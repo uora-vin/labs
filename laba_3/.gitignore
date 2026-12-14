@@ -1,0 +1,6 @@
+﻿# служебные файлы IDE и виртуального окружения
+.idea/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
