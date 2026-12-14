@@ -87,12 +87,17 @@ def minutes_text(stamp: str) -> str:
         return str(stamp)
 
 
-def hello_text() -> str:
-    """Приветствие в первый раз."""
+def start_text(settings: dict[str, str]) -> str:
+    """Приветствие с настройками: одно сообщение вместо двух."""
+    currency = settings.get("currency", "USD")
+    rate = percent(float(settings.get("rate", 18)))
+    term = settings.get("term", 12)
     return (
         "🟢 <b>Финансовый калькулятор</b>\n\n"
         "Считаю кредиты, вклады и накопления, показываю "
         "курсы валют и ключевую ставку ЦБ.\n\n"
+        f"Настройки: валюта {currency}, ставка {rate}%, "
+        f"срок {term} мес. Их можно поменять в «Настройках».\n\n"
         "Выберите раздел на клавиатуре или откройте /help."
     )
 

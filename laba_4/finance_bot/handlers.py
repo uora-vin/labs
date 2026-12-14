@@ -124,11 +124,7 @@ async def start(message: Message, state: FSMContext, storage: Storage) -> None:
     await state.clear()
     user_id = message.from_user.id
     await message.answer(
-        texts.hello_text(),
-        reply_markup=main_menu(),
-    )
-    await message.answer(
-        texts.menu_text(storage.settings(user_id)),
+        texts.start_text(storage.settings(user_id)),
         reply_markup=main_menu(),
     )
 
