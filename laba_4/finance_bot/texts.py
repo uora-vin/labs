@@ -11,9 +11,21 @@ from datetime import date
 
 from cbr import KeyRate, RatesBoard
 from finance import CreditPlan, DepositPlan, InvestmentPlan
+from keyboards import RATE_CODES
 
 RUB = "₽"
-CURRENCY_SIGNS = {"USD": "$", "EUR": "€", "CNY": "¥", "RUB": RUB}
+CURRENCY_SIGNS = {
+    "USD": "$",
+    "EUR": "€",
+    "CNY": "¥",
+    "GBP": "£",
+    "JPY": "¥",
+    "CHF": "₣",
+    "TRY": "₺",
+    "KZT": "₸",
+    "BYN": "Br",
+    "RUB": RUB,
+}
 
 HELP_TEXT = """<b>Как пользоваться</b>
 
@@ -37,6 +49,11 @@ def money(value: float) -> str:
 def percent(value: float, digits: int = 2) -> str:
     """Форматирует проценты с запятой: 18,00."""
     return f"{value:.{digits}f}".replace(".", ",")
+
+
+def _signed(value: float) -> str:
+    """Изменение курса за день: +0,69 или -0,11."""
+    return f"{value:+.2f}".replace(".", ",")
 
 
 def months_text(months: int) -> str:
@@ -86,14 +103,14 @@ def menu_text(settings: dict[str, str]) -> str:
 def rates_text(board: RatesBoard, key_rate: KeyRate) -> str:
     """Курсы валют и ключевая ставка."""
     lines = [f"<b>ЦБ РФ на {date_text(board.day)}</b>", ""]
-    for code in ("USD", "EUR", "CNY"):
+    for code in RATE_CODES:
         currency = board.rates.get(code)
         if currency is None:
             continue
         sign = CURRENCY_SIGNS.get(code, "")
         lines.append(
             f"{code}: <b>{money(currency.per_unit)}</b> {RUB} "
-            f"за 1 {sign} ({currency.change:+.2f} за день)"
+            f"за 1 {sign} ({_signed(currency.change)} за день)"
         )
     lines.append("")
     lines.append(

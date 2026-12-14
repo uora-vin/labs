@@ -1,4 +1,4 @@
-﻿"""Обработчики сообщений и кнопок.
+"""Обработчики сообщений и кнопок.
 
 Каждый расчёт идёт по шагам: бот спрашивает по одному значению,
 хранит ответы в FSM-состоянии и в конце считает результат.
@@ -146,6 +146,15 @@ async def menu(message: Message, state: FSMContext, storage: Storage) -> None:
 async def help_message(message: Message) -> None:
     """Справка по командам."""
     await message.answer(texts.HELP_TEXT, reply_markup=back_to_menu())
+
+
+@router.message(Command("settings"))
+async def settings_command(message: Message, storage: Storage) -> None:
+    """Настройки по умолчанию без захода в меню."""
+    await message.answer(
+        texts.settings_text(storage.settings(message.from_user.id)),
+        reply_markup=settings_menu(),
+    )
 
 
 @router.message(Command("cancel"))

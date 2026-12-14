@@ -41,7 +41,17 @@ CURRENCIES = (
     ("cur:USD", "USD"),
     ("cur:EUR", "EUR"),
     ("cur:CNY", "CNY"),
+    ("cur:GBP", "GBP"),
+    ("cur:JPY", "JPY"),
+    ("cur:CHF", "CHF"),
+    ("cur:TRY", "TRY"),
+    ("cur:KZT", "KZT"),
+    ("cur:BYN", "BYN"),
 )
+
+# Валюты, которые бот показывает в сводке курсов: их же можно
+# выбрать для конвертера и настроек.
+RATE_CODES = tuple(code for _, code in CURRENCIES)
 
 
 def main_menu() -> InlineKeyboardMarkup:
@@ -118,7 +128,7 @@ def currency_menu() -> InlineKeyboardMarkup:
     for data, title in CURRENCIES:
         builder.button(text=title, callback_data=data)
     builder.button(text="Назад", callback_data="back:menu")
-    builder.adjust(3, 1)
+    builder.adjust(3, 3, 3, 1)
     return builder.as_markup()
 
 

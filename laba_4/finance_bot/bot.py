@@ -1,4 +1,4 @@
-﻿"""Точка входа бота: собирает зависимости и запускает polling.
+"""Точка входа бота: собирает зависимости и запускает polling.
 
 Настройки читаются из .env (см. config.py), пользовательские
 данные лежат в SQLite (storage.py), данные о курсах приходят
@@ -15,8 +15,8 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.enums import ParseMode
 from aiogram.exceptions import TelegramNetworkError
-from aiogram.types import ErrorEvent
 from aiogram.fsm.storage.memory import MemoryStorage
+from aiogram.types import BotCommand, ErrorEvent
 
 import config
 from cbr import CbrClient
@@ -24,6 +24,29 @@ from handlers import router
 from storage import Storage
 
 logger = logging.getLogger(__name__)
+
+BOT_COMMANDS = (
+    BotCommand(command="start", description="Открыть меню бота"),
+    BotCommand(command="menu", description="Главное меню"),
+    BotCommand(command="help", description="Как пользоваться ботом"),
+    BotCommand(command="rates", description="Курсы ЦБ и ключевая ставка"),
+    BotCommand(command="settings", description="Настройки по умолчанию"),
+    BotCommand(command="history", description="Последние расчёты"),
+    BotCommand(command="cancel", description="Отменить ввод"),
+)
+
+
+async def publish_commands(bot: Bot) -> None:
+    """Показывает команды в кнопке «Меню» рядом с полем ввода.
+
+    Без этого списка Telegram рисует пустое меню: команды пришлось бы
+    вводить в BotFather. Сбой связи не мешает боту запуститься.
+    """
+    try:
+        await bot.set_my_commands(list(BOT_COMMANDS))
+        logger.info("Меню команд обновлено: %s", len(BOT_COMMANDS))
+    except TelegramNetworkError as error:
+        logger.warning("Не удалось обновить меню команд: %s", error)
 
 
 async def handle_errors(event: ErrorEvent) -> bool:
@@ -73,6 +96,7 @@ async def main() -> None:
     dispatcher["cbr"] = cbr
     try:
         await bot.delete_webhook(drop_pending_updates=True)
+        await publish_commands(bot)
         logger.info("Бот запущен, база: %s", storage.path)
         await dispatcher.start_polling(
             bot,
