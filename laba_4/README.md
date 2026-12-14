@@ -17,7 +17,8 @@
 
 Работа ведётся в публичном репозитории
 [github.com/uora-vin/labs](https://github.com/uora-vin/labs)
-(папка этой лабораторной — `laba_4`).
+(папка этой лабораторной — `laba_4`). Отчёт в PDF —
+[`docs/ЛР_4.pdf`](docs/ЛР_4.pdf).
 
 ## Возможности бота
 
@@ -198,6 +199,9 @@ CREATE TABLE calculations (
 
 ```text
 laba_4/
+├── README.md               # описание работы и результаты
+├── docs/
+│   └── ЛР_4.pdf            # отчёт в PDF
 ├── finance_bot/
 │   ├── bot.py              # запуск: настройка бота, polling, закрытие ресурсов
 │   ├── config.py           # чтение .env, пути, таймауты
