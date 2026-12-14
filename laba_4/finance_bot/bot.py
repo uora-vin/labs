@@ -1,4 +1,4 @@
-﻿"""Точка входа бота: собирает зависимости и запускает polling.
+"""Точка входа бота: собирает зависимости и запускает polling.
 
 Настройки читаются из .env (см. config.py), пользовательские
 данные лежат в SQLite (storage.py), данные о курсах приходят
@@ -36,6 +36,7 @@ BOT_COMMANDS = (
     BotCommand(command="menu", description="Главное меню"),
     BotCommand(command="help", description="Как пользоваться ботом"),
     BotCommand(command="rates", description="Курсы ЦБ и ключевая ставка"),
+    BotCommand(command="chart", description="График ставки и курсов за год"),
     BotCommand(command="settings", description="Настройки по умолчанию"),
     BotCommand(command="history", description="Последние расчёты"),
     BotCommand(command="cancel", description="Отменить ввод"),

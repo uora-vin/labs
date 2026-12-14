@@ -40,6 +40,7 @@ HELP_TEXT = """<b>Как пользоваться</b>
 
 /start — главное меню
 /rates — курсы ЦБ и ключевая ставка
+/chart — график ставки и курсов за год
 /settings — настройки по умолчанию
 /history — последние расчёты
 /cancel — прервать ввод
@@ -134,6 +135,24 @@ def rates_text(board: RatesBoard, key_rate: KeyRate) -> str:
     lines.append("")
     lines.append("<i>Данные получены по API ЦБ РФ.</i>")
     return "\n".join(lines)
+
+
+CHART_EMPTY = (
+    "ЦБ не отдал курс за прошлый год, график не построить. "
+    "Попробуйте позже."
+)
+
+
+def chart_caption(start: date, end: date) -> str:
+    """Подпись к графику ставки и курсов."""
+    return (
+        "🟢 <b>Ключевая ставка и курсы валют</b>\n"
+        f"{date_text(start)} — {date_text(end)}\n\n"
+        "Зелёная линия — ключевая ставка (слева), "
+        "тёмная и синяя — курсы USD и EUR (справа).\n"
+        "<i>Построено по данным API ЦБ, картинка собрана "
+        "в памяти бота.</i>"
+    )
 
 
 def credit_text(plan: CreditPlan) -> str:

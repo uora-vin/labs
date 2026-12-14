@@ -132,6 +132,17 @@ def currency_menu() -> InlineKeyboardMarkup:
     return builder.as_markup()
 
 
+def rates_menu() -> InlineKeyboardMarkup:
+    """Экран курсов: валюты, график и возврат в меню."""
+    builder = InlineKeyboardBuilder()
+    for data, title in CURRENCIES:
+        builder.button(text=title, callback_data=data)
+    builder.button(text="📈 График за год", callback_data="chart:show")
+    builder.button(text="В меню", callback_data="back:menu")
+    builder.adjust(3, 3, 3, 1, 1)
+    return builder.as_markup()
+
+
 def convert_currencies(current: str) -> InlineKeyboardMarkup:
     """Выбор валюты прямо в конвертере.
 

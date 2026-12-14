@@ -9,14 +9,21 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import date, timedelta
 from typing import Any
 
 from aiogram import F, Router
 from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import CallbackQuery, InlineKeyboardMarkup, Message
+from aiogram.types import (
+    BufferedInputFile,
+    CallbackQuery,
+    InlineKeyboardMarkup,
+    Message,
+)
 
+import charts
 import texts
 from cbr import CbrClient, CbrError
 from finance import (
@@ -41,6 +48,7 @@ from keyboards import (
     quick_amounts,
     quick_rates,
     quick_terms,
+    rates_menu,
     settings_menu,
 )
 from storage import Storage, StorageError
@@ -245,7 +253,7 @@ async def _show_rates(callback: CallbackQuery, cbr: CbrClient) -> None:
         return
     await callback.message.edit_text(
         texts.rates_text(board, key_rate),
-        reply_markup=currency_menu(),
+        reply_markup=rates_menu(),
     )
     await callback.answer()
 
@@ -266,8 +274,62 @@ async def rates(message: Message, cbr: CbrClient) -> None:
         return
     await message.answer(
         texts.rates_text(board, key_rate),
+        reply_markup=rates_menu(),
+    )
+
+
+# ----------------------------------------------------------------------
+# График ставки и курсов
+# ----------------------------------------------------------------------
+CHART_DAYS = 365
+
+
+async def _safe(call: Any) -> list[Any]:
+    """Возвращает ряд ЦБ или пустой список, если запрос не удался."""
+    try:
+        return await call
+    except CbrError:
+        return []
+
+
+async def _send_chart(message: Message, cbr: CbrClient) -> None:
+    """Строит картинку в памяти и отправляет её фотографией."""
+    end = date.today()
+    start = end - timedelta(days=CHART_DAYS)
+    key_rates, usd, eur = await asyncio.gather(
+        _safe(cbr.key_rate_history(start, end)),
+        _safe(cbr.history("USD", start, end)),
+        _safe(cbr.history("EUR", start, end)),
+    )
+    if not (key_rates or usd or eur):
+        await message.answer(
+            texts.error_text(texts.CHART_EMPTY),
+            reply_markup=back_to_menu(),
+        )
+        return
+    png = charts.chart_png(
+        key_rates,
+        {"USD": usd, "EUR": eur},
+        "Ключевая ставка и курсы валют",
+    )
+    await message.answer_photo(
+        BufferedInputFile(png, filename="chart.png"),
+        caption=texts.chart_caption(start, end),
         reply_markup=back_to_menu(),
     )
+
+
+@router.callback_query(F.data == "chart:show")
+async def chart_button(callback: CallbackQuery, cbr: CbrClient) -> None:
+    """График по кнопке на экране курсов."""
+    await callback.answer()
+    await _send_chart(callback.message, cbr)
+
+
+@router.message(Command("chart"))
+async def chart(message: Message, cbr: CbrClient) -> None:
+    """График за год по команде /chart."""
+    await _send_chart(message, cbr)
 
 
 # ----------------------------------------------------------------------
